@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f3efdf" />
+  <title>The Museum of Impossible Things</title>
+  <style>
+    :root { --ink:#17211b; --paper:#f3efdf; --red:#ec4b2f; --blue:#2f4de0; --yellow:#f6c743; --pink:#ec85b8; --line:2px solid var(--ink); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:var(--paper); font-family:Georgia, 'Times New Roman', serif; }
+    button, input, textarea { font:inherit; color:inherit; }
+    button { cursor:pointer; }
+    .site-header { display:flex; justify-content:space-between; align-items:center; padding:18px clamp(18px,4vw,52px); border-bottom:var(--line); background:rgba(243,239,223,.92); }
+    .wordmark { font-size:12px; font-weight:bold; letter-spacing:.12em; text-transform:uppercase; }
+    .edition { font-size:12px; font-style:italic; }
+    main { max-width:1120px; padding:clamp(25px,5vw,70px) clamp(18px,4vw,52px) 70px; margin:auto; }
+    .screen { display:none; }
+    .screen.active { display:block; animation:rise .45s ease both; }
+    @keyframes rise { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:none } }
+    h1 { max-width:850px; margin:0 0 22px; font-weight:normal; font-size:clamp(54px,10vw,132px); line-height:.85; letter-spacing:-.065em; }
+    h2 { margin:0; font-weight:normal; font-size:clamp(34px,5vw,65px); letter-spacing:-.045em; line-height:.92; }
+    .intro p { max-width:480px; font-size:21px; line-height:1.25; }
+    .rule { margin:45px 0 26px; padding-top:14px; border-top:var(--line); font-size:13px; letter-spacing:.05em; text-transform:uppercase; }
+    .button { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:13px 21px; border:var(--line); border-radius:999px; color:var(--ink); background:var(--yellow); font-size:16px; font-weight:bold; box-shadow:4px 4px 0 var(--ink); transition:.15s transform,.15s box-shadow; }
+    .button:hover { transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink); }
+    .button.secondary { background:transparent; box-shadow:none; }
+    .button.red { background:var(--red); color:#fff; }
+    .eyebrow { margin:0 0 13px; font-size:12px; font-weight:bold; letter-spacing:.13em; text-transform:uppercase; }
+    .prompt-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:35px 0; }
+    .prompt { min-height:205px; padding:20px; border:var(--line); display:flex; flex-direction:column; justify-content:space-between; box-shadow:5px 5px 0 var(--ink); }
+    .prompt:nth-child(1) { background:var(--yellow); transform:rotate(-1.2deg); }
+    .prompt:nth-child(2) { background:var(--pink); transform:rotate(.7deg); }
+    .prompt:nth-child(3) { background:#a8d8cf; transform:rotate(-.5deg); }
+    .prompt-label { font:12px Arial,sans-serif; font-weight:bold; letter-spacing:.1em; text-transform:uppercase; }
+    .prompt-copy { font-size:clamp(25px,3vw,38px); line-height:.93; letter-spacing:-.05em; }
+    .fineprint { color:#3c443e; font-size:14px; line-height:1.4; }
+    .studio { display:grid; grid-template-columns:minmax(0,1fr) 295px; gap:28px; align-items:start; margin-top:30px; }
+    .artboard { position:relative; overflow:hidden; aspect-ratio:1/1; min-height:340px; border:var(--line); background:#dce0ff; box-shadow:7px 7px 0 var(--ink); }
+    .artboard.space { background:#1d2361; } .artboard.sunset { background:linear-gradient(#ff935b 0 55%,#ffd54b 55%); } .artboard.mint { background:#b9e4d6; } .artboard.grid { background-color:#f5d1e8; background-image:linear-gradient(#17211b 1px,transparent 1px),linear-gradient(90deg,#17211b 1px,transparent 1px); background-size:36px 36px; }
+    .empty { position:absolute; inset:0; display:grid; place-items:center; padding:40px; text-align:center; color:rgba(23,33,27,.55); font-size:21px; line-height:1; pointer-events:none; }
+    .art-item { position:absolute; display:grid; place-items:center; width:104px; height:104px; border:var(--line); border-radius:50%; background:var(--yellow); font-family:Arial,sans-serif; font-size:48px; user-select:none; cursor:grab; touch-action:none; }
+    .art-item:nth-of-type(odd) { border-radius:12px; background:var(--red); } .art-item:nth-of-type(3n) { border-radius:0; background:#fff; transform:rotate(8deg); }
+    .controls { padding:18px; border:var(--line); background:#fffdf4; }
+    .controls h3 { margin:0 0 16px; font:700 12px Arial,sans-serif; letter-spacing:.11em; text-transform:uppercase; }
+    .tool-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:23px; }
+    .tool { width:43px; height:43px; border:var(--line); background:#fff; font-size:23px; }
+    .tool.active { background:var(--yellow); }
+    label { display:block; margin:15px 0 6px; font:700 11px Arial,sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+    input, textarea { width:100%; padding:10px; border:var(--line); background:#fffef8; border-radius:0; outline:none; }
+    textarea { min-height:82px; resize:vertical; }
+    .form-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:22px; }
+    .reveal { display:grid; grid-template-columns:minmax(0,1fr) minmax(250px,380px); gap:clamp(25px,6vw,80px); align-items:center; }
+    .plinth { position:relative; min-height:465px; display:grid; place-items:center; overflow:hidden; border:var(--line); background:linear-gradient(140deg,#333b34,#17211b); box-shadow:7px 7px 0 var(--ink); }
+    .spotlight { position:absolute; top:-48%; width:70%; height:125%; background:linear-gradient(110deg,transparent 15%,rgba(255,255,255,.35) 48%,transparent 80%); transform:rotate(15deg); }
+    #final-art { position:relative; width:55%; aspect-ratio:1; border:var(--line); overflow:hidden; }
+    .plinth-base { position:absolute; bottom:32px; width:68%; height:50px; background:#d9d2c4; border:var(--line); transform:perspective(100px) rotateX(20deg); }
+    .museum-label { padding:22px; border:var(--line); background:#fffdf4; box-shadow:5px 5px 0 var(--ink); }
+    .museum-label h3 { margin:8px 0; font-size:35px; font-weight:normal; line-height:.94; letter-spacing:-.04em; }
+    .museum-label p { line-height:1.35; }
+    .museum-label .small { font:12px Arial,sans-serif; text-transform:uppercase; letter-spacing:.1em; }
+    .gallery-top { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:28px; }
+    .gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
+    .gallery-card { padding:12px; min-height:250px; border:var(--line); background:#fffdf4; }
+    .thumb { position:relative; overflow:hidden; display:grid; place-items:center; height:170px; border:var(--line); background:#dce0ff; }
+    .thumb .art-item { transform:scale(.65); }
+    .gallery-card h3 { margin:11px 0 4px; font-size:23px; font-weight:normal; line-height:.95; }
+    .gallery-card p { margin:0; font-size:12px; line-height:1.3; }
+    .footer-note { margin-top:42px; font:12px Arial,sans-serif; text-align:center; letter-spacing:.05em; text-transform:uppercase; }
+    @media (max-width:720px) { .prompt-grid,.studio,.reveal { grid-template-columns:1fr; } .prompt-grid { gap:20px; } .prompt { min-height:140px; } .gallery { grid-template-columns:repeat(2,1fr); } .artboard { min-height:0; } }
+  </style>
+</head>
+<body>
+  <header class="site-header"><div class="wordmark">Museum of Impossible Things</div><div class="edition">Holiday Collection / 01</div></header>
+  <main>
+    <section class="screen intro active" id="welcome">
+      <p class="eyebrow">A digital making game</p>
+      <h1>Make something<br>that has never<br>existed.</h1>
+      <p>Draw an impossible brief. Build the artifact. Give it a suspiciously official museum label.</p>
+      <p class="rule">One rule: it does not need to make sense.</p>
+      <button class="button" id="begin">Enter the museum →</button>
+    </section>
+
+    <section class="screen" id="brief-screen">
+      <p class="eyebrow">Exhibition brief / <span id="brief-number"></span></p>
+      <h2>Your artifact awaits.</h2>
+      <div class="prompt-grid">
+        <article class="prompt"><span class="prompt-label">Create</span><strong class="prompt-copy" id="object-prompt"></strong></article>
+        <article class="prompt"><span class="prompt-label">Recovered from</span><strong class="prompt-copy" id="origin-prompt"></strong></article>
+        <article class="prompt"><span class="prompt-label">Curatorial finding</span><strong class="prompt-copy" id="mystery-prompt"></strong></article>
+      </div>
+      <button class="button red" id="to-studio">Begin making →</button>
+      <button class="button secondary" id="redraw">Deal another brief</button>
+    </section>
+
+    <section class="screen" id="studio-screen">
+      <p class="eyebrow">Artifact studio</p><h2>Construct the evidence.</h2>
+      <div class="studio">
+        <div class="artboard" id="artboard"><div class="empty" id="empty-state">Choose a strange ingredient<br>to begin.</div></div>
+        <aside class="controls">
+          <h3>Cabinet of ingredients</h3>
+          <div class="tool-row" id="ingredient-tools"></div>
+          <h3>World</h3>
+          <div class="tool-row" id="world-tools">
+            <button class="tool active" data-world="">◻</button><button class="tool" data-world="space">✦</button><button class="tool" data-world="sunset">☀</button><button class="tool" data-world="mint">◒</button><button class="tool" data-world="grid">▦</button>
+          </div>
+          <button class="button secondary" id="stranger" style="width:100%;margin:4px 0 7px">Make it stranger ✦</button>
+          <label for="title">Artifact title</label><input id="title" maxlength="65" placeholder="e.g. The Idea Deflector" />
+          <label for="materials">Materials</label><input id="materials" maxlength="90" placeholder="e.g. cloud residue, tape, chrome" />
+          <label for="note">Curator's note</label><textarea id="note" maxlength="220" placeholder="What did experts get wrong about it?"></textarea>
+          <div class="form-actions"><button class="button red" id="reveal">Open the exhibition →</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen" id="reveal-screen">
+      <p class="eyebrow">Now on view / Gallery 01</p>
+      <div class="reveal">
+        <div class="plinth"><div class="spotlight"></div><div id="final-art"></div><div class="plinth-base"></div></div>
+        <article class="museum-label"><p class="small" id="label-number"></p><h3 id="label-title"></h3><p class="small" id="label-materials"></p><p id="label-origin"></p><p id="label-note"></p><button class="button" id="gallery-button">Enter the collection →</button></article>
+      </div>
+    </section>
+
+    <section class="screen" id="gallery-screen">
+      <div class="gallery-top"><div><p class="eyebrow">Permanent collection</p><h2>Things we cannot<br>quite explain.</h2></div><button class="button red" id="make-another">Make another</button></div>
+      <div class="gallery" id="gallery"></div>
+      <p class="footer-note">The Museum of Impossible Things / Please do not touch</p>
+    </section>
+  </main>
+  <script>
+    const objects = ['a device for storing courage','a machine for catching bad ideas','a pocket weather system for difficult meetings','a souvenir from a holiday that never happened','a tool for finding the exact right word','a small emergency exit from a boring conversation','a clock that only measures good afternoons','a container for thoughts that are not ready yet'];
+    const origins = ['a flooded office tower','a parallel version of your city','the year 2087','a moon hotel gift shop','the bottom of a very old desk drawer','an imaginary country after a storm','the lost-and-found of an intergalactic airport','a family home that has not been built yet'];
+    const mysteries = ['Nobody agrees on what it was for.','It only works when nobody is watching.','It was briefly banned in seven countries.','Experts suspect it may be alive.','It was once mistaken for a religious object.','It gets heavier when someone tells the truth.','Its owner was never identified.','It seems to remember things for other people.'];
+    const ingredients = ['◉','✦','☁','✋','◒','◈','☂','⌁','✳','◍','⌂','⚑'];
+    const artboard = document.querySelector('#artboard'); let pieces=[]; let brief={};
+    const $ = s => document.querySelector(s); const screens = document.querySelectorAll('.screen');
+    function show(id){ screens.forEach(s=>s.classList.toggle('active',s.id===id)); window.scrollTo({top:0,behavior:'smooth'}); }
+    function random(list){ return list[Math.floor(Math.random()*list.length)]; }
+    function drawBrief(){ brief={object:random(objects),origin:random(origins),mystery:random(mysteries)}; $('#object-prompt').textContent=brief.object; $('#origin-prompt').textContent=brief.origin; $('#mystery-prompt').textContent=brief.mystery; $('#brief-number').textContent=String(Math.floor(Math.random()*899)+100).padStart(3,'0'); }
+    function setWorld(world,btn){ artboard.className='artboard '+world; document.querySelectorAll('[data-world]').forEach(x=>x.classList.remove('active')); btn.classList.add('active'); }
+    function addPiece(symbol){ const el=document.createElement('div'); el.className='art-item'; el.textContent=symbol; const x=12+Math.random()*66,y=10+Math.random()*66; el.style.left=x+'%'; el.style.top=y+'%'; artboard.appendChild(el); pieces.push({symbol,x,y}); $('#empty-state')?.remove(); makeDraggable(el); }
+    function makeDraggable(el){ let startX,startY,left,top; function move(e){ const p=e.touches?e.touches[0]:e; el.style.left=(left+p.clientX-startX)+'px'; el.style.top=(top+p.clientY-startY)+'px'; } function up(){ window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); } el.addEventListener('pointerdown',e=>{ startX=e.clientX;startY=e.clientY;left=el.offsetLeft;top=el.offsetTop; window.addEventListener('pointermove',move);window.addEventListener('pointerup',up); }); }
+    function cloneArt(target){ target.innerHTML=''; target.className=artboard.className; [...artboard.querySelectorAll('.art-item')].forEach(item=>{const c=item.cloneNode(true); c.style.left=item.style.left;c.style.top=item.style.top;c.style.transform=item.style.transform;target.appendChild(c)}); }
+    function escapeHtml(v){ const d=document.createElement('div');d.textContent=v;return d.innerHTML; }
+    function renderGallery(){ const demo=[['The Forecasting Melon','Wax, static electricity, receipt paper','Predicts whether a meeting should have been an email.','☁','#f6c743'],['Emergency Exit for Small Talk','Aluminium foil, a forgotten password','Found behind the drinks cabinet in 2056.','⌂','#ec85b8'],['The Excellent Idea, Sleeping','Paper, an unfinished sentence','It wakes only after everyone has gone home.','✦','#a8d8cf']]; const user=JSON.parse(localStorage.getItem('museumArtifacts')||'[]'); $('#gallery').innerHTML=user.map(a=>`<article class="gallery-card"><div class="thumb ${a.world}">${a.items.map(i=>`<span class="art-item" style="left:${i.left};top:${i.top}">${i.symbol}</span>`).join('')}</div><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.materials)}</p><p>${escapeHtml(a.note)}</p></article>`).join('')+demo.map(a=>`<article class="gallery-card"><div class="thumb" style="background:${a[4]}"><span class="art-item" style="position:relative;left:auto;top:auto">${a[3]}</span></div><h3>${a[0]}</h3><p>${a[1]}</p><p>${a[2]}</p></article>`).join(''); }
+    ingredients.forEach(i=>{const b=document.createElement('button');b.className='tool';b.textContent=i;b.onclick=()=>addPiece(i);$('#ingredient-tools').appendChild(b)});
+    document.querySelectorAll('[data-world]').forEach(b=>b.onclick=()=>setWorld(b.dataset.world,b));
+    $('#begin').onclick=()=>{drawBrief();show('brief-screen')}; $('#redraw').onclick=drawBrief; $('#to-studio').onclick=()=>show('studio-screen');
+    $('#stranger').onclick=()=>addPiece(random(ingredients));
+    $('#reveal').onclick=()=>{ const title=$('#title').value.trim()||'Untitled Artifact'; const materials=$('#materials').value.trim()||'Unknown materials'; const note=$('#note').value.trim()||brief.mystery; const final=$('#final-art');cloneArt(final); $('#label-title').textContent=title; $('#label-materials').textContent=materials; $('#label-origin').textContent='Recovered from '+brief.origin+'.'; $('#label-note').textContent=note; $('#label-number').textContent='Accession number '+Math.floor(Math.random()*9000+1000); const items=[...artboard.querySelectorAll('.art-item')].map(x=>({symbol:x.textContent,left:x.style.left,top:x.style.top})); const saved=JSON.parse(localStorage.getItem('museumArtifacts')||'[]'); saved.unshift({title,materials,note,items,world:artboard.className.replace('artboard ','')});localStorage.setItem('museumArtifacts',JSON.stringify(saved.slice(0,24))); show('reveal-screen'); };
+    $('#gallery-button').onclick=()=>{renderGallery();show('gallery-screen')}; $('#make-another').onclick=()=>{pieces=[];[...artboard.querySelectorAll('.art-item')].forEach(x=>x.remove());$('#title').value='';$('#materials').value='';$('#note').value='';const empty=document.createElement('div');empty.className='empty';empty.id='empty-state';empty.innerHTML='Choose a strange ingredient<br>to begin.';artboard.appendChild(empty);drawBrief();show('brief-screen')};
+  </script>
+</body>
+</html>
